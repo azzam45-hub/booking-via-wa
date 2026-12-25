@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Booking Repair HAndphone</title>
+<meta name="claude:search" content="Halaman booking tempat: pilih paket, tanggal, jam, dan jumlah orang, lalu kirim pesanan lewat WhatsApp. Tampilan neo-brutalism berwarna cerah dengan kartu berbentuk folder.">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#fdd11b;--paper:#fbf8f3;--card:#fff;--ink:#000;--mute:#555}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#3a2f00;--paper:#1c1b19;--card:#292724;--ink:#f7f3ea;--mute:#bbb}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#3a2f00;--paper:#1c1b19;--card:#292724;--ink:#f7f3ea;--mute:#bbb}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:500 16px/1.4 'Inter Tight',system-ui,sans-serif;padding:24px 12px}
+main{max-width:480px;margin:auto;background:var(--paper);padding:24px 18px;border:3px solid var(--ink);border-radius:32px;box-shadow:10px 10px 0 #000}
+h1{font-size:clamp(34px,10vw,44px);line-height:1.02;font-weight:800;letter-spacing:-.02em;margin-bottom:10px}
+h2{font-size:19px;font-weight:800;margin:26px 0 12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:26px 14px;padding-top:12px}
+.pk{position:relative;cursor:pointer}
+.pk input{position:absolute;opacity:0}
+.pk::before{content:"";position:absolute;top:-13px;left:8px;width:58%;height:22px;background:var(--c);border:3px solid var(--ink);border-radius:8px 12px 0 0}
+.box{position:relative;display:block;height:100%;background:var(--card);border:3px solid var(--ink);border-radius:12px;padding:12px;box-shadow:4px 5px 0 #000}
+.ic{display:grid;place-items:center;width:48px;height:48px;background:var(--c);border:3px solid var(--ink);border-radius:8px;font-size:22px;margin-bottom:14px}
+.box b{display:block}.box small{color:var(--mute)}
+.pk input:checked+.box{background:var(--c);color:#000;transform:translate(3px,4px);box-shadow:1px 1px 0 #000}
+.pk input:checked+.box small{color:#000}
+.pk input:focus-visible+.box{outline:4px dashed var(--ink);outline-offset:3px}
+label.f{display:block;font-weight:700;margin-top:14px}
+.f input,.f select,.f textarea{display:block;width:100%;margin-top:6px;padding:12px;font:inherit;color:var(--ink);background:var(--card);border:3px solid var(--ink);border-radius:10px;box-shadow:3px 4px 0 #000}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two>*{min-width:0}
+.go{display:block;width:100%;margin-top:24px;padding:16px;text-align:center;text-decoration:none;font:800 18px 'Inter Tight',system-ui,sans-serif;background:#3cc22f;color:#000;border:3px solid #000;border-radius:12px;box-shadow:5px 6px 0 #000}
+.go:active{transform:translate(4px,5px);box-shadow:1px 1px 0 #000}
+#err{margin-top:12px;font-weight:700;min-height:1.4em}
+</style>
+</head>
+<body>
+<main>
+<h1>Pilih Hari.<br>Booking via WA.</h1>
+<p>Isi data di bawah, pesanannya otomatis tertulis di WhatsApp.</p>
+<form id="form" novalidate>
+<h2>Hari</h2>
+<div class="grid" id="paket"></div>
+<h2>Data booking</h2>
+<label class="f">Nama<input id="nama" autocomplete="name" placeholder="Nama kamu"></label>
+<div class="two">
+<label class="f">Tanggal<input id="tgl" type="date"></label>
+<label class="f">Jam<select id="jam"></select></label>
+</div>
+<label class="f">Jumlah orang<input id="org" type="number" min="1" value="2"></label>
+<label class="f">Keluhan Kerusakan<textarea id="note" rows="2" placeholder="Contoh: Rusak LCD"></textarea></label>
+<p id="err" role="alert"></p>
+<a class="go" id="go" href="#" target="_blank" rel="noopener">Booking lewat WhatsApp</a>
+</form>
+</main>
+<script>
+// ===== GANTI BAGIAN INI =====
+const NOMOR_WA = "6285129263806"; // format 62..., tanpa + atau spasi
+const PAKET = [ // [nama, harga, ikon, warna]
+ ["Hari ini","Tergantung Kerusakan","☕","#b5e01c"],
+ ["Besok","Tergantung Kerusakan","💼","#8266f5"],
+ ["Minggu Depan","Tergantung Kerusakan","🌿","#3cc22f"],
+ ["Santai","Tergantung Kerusakan","😎","#ff4f86"]
+];
+const JAM_BUKA = 10, JAM_TUTUP = 21;
+// ============================
+const $ = id => document.getElementById(id);
+$("paket").innerHTML = PAKET.map((p,i)=>`<label class="pk" style="--c:${p[3]}"><input type="radio" name="pk" value="${i}" ${i?"":"checked"}><span class="box"><span class="ic">${p[2]}</span><b>${p[0]}</b><small>${p[1]}</small></span></label>`).join("");
+for(let h=JAM_BUKA;h<=JAM_TUTUP;h++) $("jam").add(new Option(String(h).padStart(2,"0")+":00"));
+const d = new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset());
+$("tgl").min = d.toISOString().slice(0,10);
+
+function susun(){
+  const p = PAKET[document.querySelector("[name=pk]:checked").value];
+  const teks = `Halo, saya mau booking.\n\nNama: ${$("nama").value.trim()}\nPaket: ${p[0]} (${p[1]})\nTanggal: ${$("tgl").value.split("-").reverse().join("/")}\nJam: ${$("jam").value}\nJumlah orang: ${$("org").value}\nCatatan: ${$("note").value.trim()||"-"}`;
+  $("go").href = `https://wa.me/${NOMOR_WA}?text=${encodeURIComponent(teks)}`;
+}
+function cek(){
+  if(!$("nama").value.trim()) return ["nama","Isi nama dulu."];
+  if(!$("tgl").value || $("tgl").value < $("tgl").min) return ["tgl","Pilih tanggal hari ini atau sesudahnya."];
+  if(!(+$("org").value >= 1)) return ["org","Jumlah orang minimal 1."];
+}
+$("form").addEventListener("input",()=>{susun();$("err").textContent=""});
+$("form").addEventListener("submit",e=>{e.preventDefault();$("go").click()});
+$("go").addEventListener("click",e=>{
+  const x = cek();
+  if(x){e.preventDefault();$("err").textContent=x[1];$(x[0]).focus()} else susun();
+});
+susun();
+</script>
+</body>
+</html>
